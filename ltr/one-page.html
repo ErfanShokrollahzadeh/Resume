@@ -75,6 +75,7 @@
     <!-- Mapbox-->
     <script src="../assets/js/mapbox-gl.js"></script>
     <link rel="stylesheet" href="../assets/styles/mapbox-gl.css" />
+    <link rel="stylesheet" href="../assets/styles/contact-form.css" />
   </head>
   <body>
     <main class="main">
@@ -1251,20 +1252,23 @@
                   <form
                     id="contact-form"
                     class="contact-form"
-                    data-toggle="validator"
+                    method="post"
+                    data-contact-form="en"
                   >
+                    <div hidden aria-hidden="true">
+                      <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+                    </div>
                     <div class="row">
                       <div class="form-group col-12 col-md-6">
                         <input
                           type="text"
                           class="form-control"
                           id="nameContact"
-                          name="nameContact"
+                          name="name"
+                          maxlength="100"
                           placeholder="Full name"
                           required="required"
-                          autocomplete="on"
-                          oninvalid="setCustomValidity('Fill in the field')"
-                          onkeyup="setCustomValidity('')"
+                          autocomplete="name"
                         />
                         <div class="help-block with-errors"></div>
                       </div>
@@ -1273,12 +1277,11 @@
                           type="email"
                           class="form-control"
                           id="emailContact"
-                          name="emailContact"
+                          name="email"
+                          maxlength="254"
                           placeholder="Email address"
                           required="required"
-                          autocomplete="on"
-                          oninvalid="setCustomValidity('Email is incorrect')"
-                          onkeyup="setCustomValidity('')"
+                          autocomplete="email"
                         />
                         <div class="help-block with-errors"></div>
                       </div>
@@ -1286,12 +1289,11 @@
                         <textarea
                           class="textarea form-control"
                           id="messageContact"
-                          name="messageContact"
+                          name="message"
+                          maxlength="5000"
                           placeholder="Your Message"
                           rows="4"
                           required="required"
-                          oninvalid="setCustomValidity('Fill in the field')"
-                          onkeyup="setCustomValidity('')"
                         ></textarea>
                         <div class="help-block with-errors"></div>
                       </div>
@@ -1300,7 +1302,7 @@
                       <div
                         class="col-12 col-md-6 order-2 order-md-1 text-center text-md-left"
                       >
-                        <div id="validator-contact" class="hidden"></div>
+                        <div class="contact-status" data-contact-status role="status" aria-live="polite" hidden></div>
                       </div>
                       <div
                         class="col-12 col-md-6 order-1 order-md-2 text-right"
@@ -1310,6 +1312,7 @@
                         </button>
                       </div>
                     </div>
+                    <noscript>Enable JavaScript to use this form, or <a href="mailto:erfan.shokr300@gmail.com">email me directly.</a></noscript>
                   </form>
                 </div>
               </div>
@@ -1366,5 +1369,6 @@
     <script src="../assets/js/mapbox.init.js"></script>
 
     <script src="../assets/demo/plugins-demo.js"></script>
+    <script defer src="../assets/js/contact-form.js"></script>
   </body>
 </html>

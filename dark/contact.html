@@ -96,6 +96,7 @@
     <!-- Mapbox-->
     <script src="../assets/js/mapbox-gl.js"></script>
     <link rel="stylesheet" href="../assets/styles/mapbox-gl.css" />
+    <link rel="stylesheet" href="../assets/styles/contact-form.css" />
   </head>
   <body>
     <!-- Preloader -->
@@ -382,21 +383,23 @@
                     <form
                       id="contact-form"
                       class="contact-form"
-                      data-toggle="validator"
+                      method="post"
+                      data-contact-form="fa"
                     >
-                      <!-- Hidden fields for EmailJS template variables -->
-                      <input type="hidden" name="name" id="hiddenName" />
-                      <input type="hidden" name="time" id="hiddenTime" />
+                      <div hidden aria-hidden="true">
+                        <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+                      </div>
 
                       <div class="form-group" style="margin-bottom: 1rem">
                         <input
                           type="text"
                           class="form-control"
                           id="nameContact"
-                          name="from_name"
+                          name="name"
+                          maxlength="100"
                           placeholder="نام و نام خانوادگی"
                           required="required"
-                          autocomplete="on"
+                          autocomplete="name"
                           style="
                             padding: 1rem;
                             border-radius: 8px;
@@ -411,10 +414,11 @@
                           type="email"
                           class="form-control"
                           id="emailContact"
-                          name="reply_to"
+                          name="email"
+                          maxlength="254"
                           placeholder="آدرس ایمیل"
                           required="required"
-                          autocomplete="on"
+                          autocomplete="email"
                           style="
                             padding: 1rem;
                             border-radius: 8px;
@@ -430,6 +434,7 @@
                           class="form-control"
                           id="subjectContact"
                           name="subject"
+                          maxlength="200"
                           placeholder="موضوع پیام"
                           required="required"
                           style="
@@ -446,6 +451,7 @@
                           class="textarea form-control"
                           id="messageContact"
                           name="message"
+                          maxlength="5000"
                           placeholder="متن پیام شما..."
                           rows="5"
                           required="required"
@@ -459,6 +465,7 @@
                         ></textarea>
                       </div>
 
+                      <div class="contact-status" data-contact-status role="status" aria-live="polite" hidden></div>
                       <button
                         type="submit"
                         id="submitBtn"
@@ -486,6 +493,7 @@
                         <i class="fas fa-paper-plane" id="submitIcon"></i>
                         <span id="submitText">ارسال پیام</span>
                       </button>
+                      <noscript>برای ارسال فرم، جاوااسکریپت را فعال کنید یا <a href="mailto:erfan.shokr300@gmail.com">مستقیماً ایمیل بزنید.</a></noscript>
                     </form>
                   </div>
                 </div>
@@ -783,9 +791,6 @@
     <script src="../assets/js/plugins.min.js"></script>
     <script src="../assets/js/common.js"></script>
 
-    <!-- EmailJS SDK -->
-    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-
     <!-- Mapbox init -->
     <script src="../assets/js/mapbox.init.js"></script>
 
@@ -844,92 +849,6 @@
       });
     </script>
 
-    <!-- Contact Form Script with EmailJS -->
-    <script>
-      var EMAILJS_PUBLIC_KEY = "XdTDwuULXQ2B1FbVu";
-      var EMAILJS_SERVICE_ID = "service_97uc2lq";
-      var EMAILJS_TEMPLATE_ID = "template_mllqf5a";
-
-      document.addEventListener("DOMContentLoaded", function () {
-        emailjs.init(EMAILJS_PUBLIC_KEY);
-
-        var contactForm = document.getElementById("contact-form");
-        var submitBtn = document.getElementById("submitBtn");
-        var submitIcon = document.getElementById("submitIcon");
-        var submitText = document.getElementById("submitText");
-
-        function validateForm() {
-          var name = document.getElementById("nameContact").value.trim();
-          var email = document.getElementById("emailContact").value.trim();
-          var subject = document.getElementById("subjectContact").value.trim();
-          var message = document.getElementById("messageContact").value.trim();
-
-          if (!name) { showNotification("لطفاً نام خود را وارد کنید", "error"); return false; }
-          if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showNotification("لطفاً یک آدرس ایمیل معتبر وارد کنید", "error"); return false; }
-          if (!subject) { showNotification("لطفاً موضوع پیام را وارد کنید", "error"); return false; }
-          if (!message) { showNotification("لطفاً متن پیام را وارد کنید", "error"); return false; }
-          return true;
-        }
-
-        function showNotification(message, type) {
-          var existingNotification = document.querySelector(".notification");
-          if (existingNotification) existingNotification.remove();
-
-          var notification = document.createElement("div");
-          notification.className = "notification notification-" + type;
-          notification.style.cssText = "position:fixed;top:20px;right:20px;background:" +
-            (type === "success" ? "linear-gradient(135deg,#4CAF50,#45a049)" : "linear-gradient(135deg,#f44336,#d32f2f)") +
-            ";color:white;padding:1rem 1.5rem;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.15);z-index:1000;font-weight:500;max-width:350px;transform:translateX(100%);transition:transform 0.3s ease;";
-          notification.textContent = message;
-          document.body.appendChild(notification);
-          setTimeout(function() { notification.style.transform = "translateX(0)"; }, 100);
-          setTimeout(function() { notification.style.transform = "translateX(100%)"; setTimeout(function() { notification.remove(); }, 300); }, 5000);
-        }
-
-        contactForm.addEventListener("submit", function (e) {
-          e.preventDefault();
-          if (!validateForm()) return;
-
-          submitBtn.disabled = true;
-          submitBtn.style.opacity = "0.8";
-          submitIcon.className = "fas fa-spinner fa-spin";
-          submitText.textContent = "در حال ارسال...";
-
-          // Set hidden fields for EmailJS template
-          document.getElementById("hiddenName").value = document.getElementById("nameContact").value.trim();
-          document.getElementById("hiddenTime").value = new Date().toLocaleString();
-
-          emailjs.sendForm(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, contactForm)
-            .then(function () {
-              submitIcon.className = "fas fa-check";
-              submitText.textContent = "ارسال شد!";
-              showNotification("✅ پیام شما با موفقیت ارسال شد! به زودی با شما تماس خواهیم گرفت.", "success");
-              contactForm.reset();
-              setTimeout(function() { submitIcon.className = "fas fa-paper-plane"; submitText.textContent = "ارسال پیام"; }, 3000);
-            })
-            .catch(function (error) {
-              console.error("EmailJS Error:", error);
-              showNotification("❌ خطا در ارسال پیام. لطفاً مستقیماً ایمیل بزنید: erfan.shokr300@gmail.com", "error");
-            })
-            .finally(function () {
-              submitBtn.disabled = false;
-              submitBtn.style.opacity = "1";
-            });
-        });
-
-        submitBtn.addEventListener("mouseenter", function () {
-          if (!this.disabled) { this.style.transform = "translateY(-2px)"; this.style.boxShadow = "0 5px 15px rgba(102, 126, 234, 0.4)"; }
-        });
-        submitBtn.addEventListener("mouseleave", function () {
-          if (!this.disabled) { this.style.transform = "translateY(0)"; this.style.boxShadow = "none"; }
-        });
-
-        var formInputs = document.querySelectorAll(".form-control");
-        formInputs.forEach(function(input) {
-          input.addEventListener("focus", function () { this.style.borderColor = "#667eea"; this.style.boxShadow = "0 0 0 3px rgba(102, 126, 234, 0.1)"; });
-          input.addEventListener("blur", function () { this.style.borderColor = "rgba(255, 255, 255, 0.1)"; this.style.boxShadow = "none"; });
-        });
-      });
-    </script>
+    <script defer src="../assets/js/contact-form.js"></script>
   </body>
 </html>

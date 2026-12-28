@@ -52,3 +52,31 @@ Check the gallery's asset paths and progressive-loading configuration with:
 ```bash
 python3 -m unittest discover -s tests -v
 ```
+
+## Contact form and Gmail delivery
+
+All ten forms (light/dark, Persian/English, one-page, and home pages) share
+`assets/js/contact-form.js`. This sends directly to EmailJS's documented
+browser-compatible REST API using the existing public key, service and
+template. The Gmail connection was verified with a test message on 2026-12-28.
+
+If delivery stops, open the [EmailJS dashboard](https://dashboard.emailjs.com/):
+- In **Email Services**, check that the existing Gmail connection is active.
+- In **Email Templates**, keep the recipient fixed to your own Gmail address.
+  Set Reply-To to `{{email}}` (or `{{reply_to}}`), subject to `{{subject}}`,
+  and include `{{name}}`, `{{time}}`, and `{{message}}` in the body.
+- In **Account/Security**, allow the site's production origin
+  `https://erfanshokrollahzadeh.github.io`. Consider EmailJS's server-side
+  CAPTCHA and rate-limit options for public forms; the client checks are
+  not a substitute for provider-side anti-abuse controls.
+
+Never put Gmail app passwords, SMTP passwords or private API keys in client
+JavaScript. The old, unused Node mailer was removed; revoke any previously
+committed Gmail app password in your Google account.
+
+Run the contact-form regression tests:
+
+```bash
+python3 -m unittest discover -s tests -v
+node --test tests/contact-form.test.js
+```

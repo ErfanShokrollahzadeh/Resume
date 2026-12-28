@@ -87,36 +87,7 @@
 
       gtag("config", "G-2HBQMBEXMK");
     </script>
-    <script>
-      document
-        .getElementById("commentForm")
-        .addEventListener("submit", function (event) {
-          event.preventDefault();
-
-          const formData = new FormData(this);
-          const data = {
-            name: formData.get("name"),
-            email: formData.get("email"),
-            message: formData.get("message"),
-          };
-
-          fetch("https://your-backend-endpoint.com/send-email", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify(data),
-          })
-            .then((response) => response.json())
-            .then((result) => {
-              alert("Your comment has been sent successfully!");
-            })
-            .catch((error) => {
-              console.error("Error:", error);
-              alert("There was an error sending your comment.");
-            });
-        });
-    </script>
+    <link rel="stylesheet" href="assets/styles/contact-form.css" />
   </head>
 
   <body>
@@ -2325,16 +2296,22 @@
                   <li><i class="fa fa-mobile"></i> 09334920731</li>
                   <li><i class="fa fa-envelope"></i> erfan.shokr300@gmail.com</li>
                 </ul>
-                <form id="commentForm" class="form-style">
+                <form id="commentForm" class="form-style" method="post" data-contact-form="en">
+                  <div hidden aria-hidden="true">
+                    <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+                  </div>
                   <div class="row">
                     <div class="col-md-6 col-sm-12 col-xs-12">
-                      <input type="text" name="name" placeholder="Name" />
+                      <input type="text" name="name" autocomplete="name" maxlength="100" required placeholder="Name" />
                     </div>
                     <div class="col-md-6 col-sm-12 col-xs-12">
-                      <input type="text" name="email" placeholder="Email" />
+                      <input type="email" name="email" autocomplete="email" maxlength="254" required placeholder="Email" />
                     </div>
                     <div class="col-xs-12">
-                      <textarea name="message" placeholder="Message"></textarea>
+                      <textarea name="message" maxlength="5000" required placeholder="Message"></textarea>
+                    </div>
+                    <div class="col-xs-12">
+                      <div class="contact-status" data-contact-status role="status" aria-live="polite" hidden></div>
                     </div>
                     <div class="col-md-4 col-sm-5 col-xs-12 pull-left">
                       <button type="submit" class="button-st blue">
@@ -2342,6 +2319,7 @@
                       </button>
                     </div>
                   </div>
+                  <noscript>Enable JavaScript to use this form, or <a href="mailto:erfan.shokr300@gmail.com">email me directly.</a></noscript>
                 </form>
               </div>
             </section>
@@ -2364,5 +2342,6 @@
     <script src="js/public.js"></script>
     <script src="js/lightbox.min.js"></script>
     <script defer src="assets/js/portfolio-video.js"></script>
+    <script defer src="assets/js/contact-form.js"></script>
   </body>
 </html>
