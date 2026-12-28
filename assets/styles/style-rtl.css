@@ -4,7 +4,6 @@
  Template Name: 
  version: 1.0.0
 ------------------------------------------------ */
-@import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&amp;display=swap");
 /*Fonts*/
 @font-face {
   font-family: 'IRY';
@@ -16,6 +15,7 @@
   url('../fonts/IRY-Medium.svg#IRY-Medium') format('svg');
   font-weight: 500;
   font-style: normal;
+  font-display: swap;
 }
 @font-face {
   font-family: 'ISDN';
@@ -27,6 +27,7 @@
   url('../fonts/ISDN.svg#ISDN') format('svg');
   font-weight: 500;
   font-style: normal;
+  font-display: swap;
 }
 /*Fonts*/
 /* -----------------------------------------------------------------

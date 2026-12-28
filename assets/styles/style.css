@@ -33,7 +33,7 @@
 @import url(vendors/bootstrap.min.css);
 @import url(vendors/swiper.min.css);
 @import url(../icons/style.css);
-@import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&amp;display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap");
 /* -----------------------------------------------------------------
     - General Styles
 ----------------------------------------------------------------- */
@@ -1398,6 +1398,12 @@ button:focus {
 
 .gallery-grid {
   display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.875rem;
+}
+.gallery-grid > .gutter-sizer {
+  position: absolute;
+  visibility: hidden;
 }
 .gallery-grid > * {
   min-width: 0;
@@ -1449,6 +1455,9 @@ button:focus {
   }
 }
 .gallery-grid-two .gallery-grid__image-wrap {
+  height: auto;
+}
+.gallery-grid-two .gallery-grid__image {
   height: auto;
 }
 .gallery-grid__image {

@@ -30,18 +30,24 @@ $(document).ready(function() {
       Loaded
     -------------------------------------------------------------------*/
 
-    anime({
-        targets: 'body',
-        opacity: 1,
-        delay: 400,
-        complete: function(anim) {
-            progressBar(); //Init progress bar
-        }
-    });
-    
-    $('body, .js-img-load').imagesLoaded({ background: !0 }).always( function( instance ) {
-	    preloader(); //Init preloader
-    });
+    // Work galleries render immediately and load their media progressively.
+    // Only pages that still have a preloader should wait for images.
+    if ($('.preloader').length) {
+        anime({
+            targets: 'body',
+            opacity: 1,
+            delay: 400,
+            complete: function() {
+                progressBar();
+            }
+        });
+
+        $('body, .js-img-load').imagesLoaded({ background: !0 }).always(function() {
+            preloader();
+        });
+    } else {
+        progressBar();
+    }
 
     function preloader() {
         var tl = anime.timeline({}); 
@@ -404,19 +410,11 @@ $(document).ready(function() {
         }
     });
   
-    $portfolioMasonry.imagesLoaded().progress( function() {
-        $portfolioMasonry.isotope ({
-	        columnWidth: '.gallery-grid__item',
-            gutter: '.gutter-sizer',
-            isAnimated: true,
-	        layoutMode: 'fitRows',
-            fitRows: {
-                gutter: '.gutter-sizer'
-            }
-	    });
-    });	
+    // Gallery rows have fixed-height media wrappers, so image downloads
+    // do not change their geometry. Avoid imagesLoaded here: it creates
+    // separate Image requests that bypass native lazy loading.
 
-	// Portfolio grid irregular
+    // Portfolio grid irregular
 	var $portfolioIrregularMasonry = $('.js-grid').isotope({
         itemSelector: '.gallery-grid__item',
         percentPosition: true,
@@ -436,15 +434,31 @@ $(document).ready(function() {
         }
     });
   
-    $portfolioIrregularMasonry.imagesLoaded().progress( function() {
-        $portfolioIrregularMasonry.isotope ({
-	        columnWidth: '.gallery-grid__item',
-            gutter: '.gutter-sizer',
-            isAnimated: true
-	    });
+    // Irregular galleries need to relayout when an image's size changes.
+    // Listen to the actual image loads instead of downloading every image
+    // again, and coalesce multiple loads into one layout per animation frame.
+    var $galleries = $portfolioMasonry.add($portfolioIrregularMasonry);
+    $galleries.each(function() {
+        var grid = this;
+        var pending = false;
+        function scheduleLayout() {
+            if (pending) return;
+            pending = true;
+            window.requestAnimationFrame(function() {
+                pending = false;
+                $(grid).isotope('layout');
+            });
+        }
+        if ($(grid).hasClass('js-grid')) {
+            grid.addEventListener('load', function(event) {
+                if (event.target.tagName === 'IMG') scheduleLayout();
+            }, true);
+        }
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(scheduleLayout);
+        }
     });
-	
-	
+
     /*-----------------------------------------------------------------
       niceScroll
     -------------------------------------------------------------------*/		
@@ -470,6 +484,13 @@ $(document).ready(function() {
 	  mediumZoom
     -------------------------------------------------------------------*/
   
+    // medium-zoom clones the image before fetching its full-size source.
+    // Clones must not inherit loading="lazy" or the detached HD image can
+    // wait indefinitely. The user has already requested this visible image.
+    $('[data-zoom-src]').on('medium-zoom:open', function() {
+        this.setAttribute('loading', 'eager');
+    });
+
     mediumZoom('[data-zoom]', {
         margin: 30
     });

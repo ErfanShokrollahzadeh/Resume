@@ -37,3 +37,18 @@ For any inquiries or questions, please contact Erfan Shokrollahzadeh at:
 - GitHub: [ErfanShokrollahzadeh](https://github.com/ErfanShokrollahzadeh)
 - Stack Overflow: [Erfan Shokrollahzadeh](https://stackoverflow.com/users/18267139/erfan-shokrollahzadeh?tab=profile)
 - Facebook: [Erfan Shokrollahzadeh](https://www.facebook.com/profile.php?id=100082935861062)
+
+## Work sample performance
+
+Work sample cards use compressed WebP previews from `assets/img/portfolio-thumbs/`.
+Keep the original screenshot when adding a project, and reference it through
+`data-zoom-src` (gallery) or the original lightbox link (home page). Give the
+preview its intrinsic width and height, use `decoding="async"`, and use
+`loading="lazy"` below the first row. Videos use `preload="none"` until they
+approach the viewport; their original sources are unchanged.
+
+Check the gallery's asset paths and progressive-loading configuration with:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
